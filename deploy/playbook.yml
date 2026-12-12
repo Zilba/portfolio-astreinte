@@ -6,7 +6,6 @@
   hosts: all
   become: true
   vars:
-    domain: hacker-vaillant.com
     image: docker.io/library/caddy:2-alpine
     uid: 10001 # compte sans privilège dans le conteneur
     source: "{{ playbook_dir }}/../dist/"

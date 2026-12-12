@@ -6,9 +6,6 @@
 }
 
 :8080 {
-	@www host www.{{ domain }}
-	redir @www https://{{ domain }}{uri} permanent
-
 	root * /site
 	encode zstd gzip
 	header {
