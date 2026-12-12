@@ -1,0 +1,170 @@
+---
+import '@fontsource/b612/latin-400.css';
+import '@fontsource/b612/latin-700.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '../styles/site.css';
+import { T, SKILLS, LINKEDIN } from '../content.js';
+import { GAME } from '../game-content.js';
+const { lang } = Astro.props;
+const t = T[lang];
+const game = GAME[lang];
+const name = (n) => (typeof n === 'string' ? n : n[lang]);
+// Cadran : 0 à 40 %, sur un arc de -120° à +120°
+const ticks = Array.from({ length: 21 }, (_, i) => ({ a: -120 + i * 12, major: i % 5 === 0, value: i * 2 }));
+const polar = (a, r) => [120 + Math.sin((a * Math.PI) / 180) * r, 120 - Math.cos((a * Math.PI) / 180) * r];
+---
+<!doctype html>
+<html lang={t.lang}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{t.title}</title>
+  <meta name="description" content={t.description}>
+  <meta property="og:title" content={t.title}>
+  <meta property="og:description" content={t.description}>
+  <meta name="theme-color" content="#cbd3c3">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script is:inline src="/theme.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">{t.skip}</a>
+  <header class="rail">
+    <a class="plate" href="#contenu">Basile Esnault</a>
+    <nav>{t.nav.map(([href, label]) => <a href={href}>{label}</a>)}<a href="#astreinte">{game.nav}</a></nav>
+    <div class="rail-tools">
+      <button class="switch" id="sound" role="switch" aria-checked="false"><i></i><span>{t.sound}</span></button>
+      <a href={t.otherHref} hreflang={t.other} lang={t.other}>{t.otherLabel}</a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="hero">
+      <h1>{t.headline}</h1>
+      <div>
+        <p class="role">{t.role}</p>
+        <p>{t.intro}</p>
+      </div>
+    </section>
+
+    <section class="panel desk" id="synoptique" aria-labelledby="h-syn">
+      <div class="desk-head">
+        <h2 id="h-syn">{t.synoptic.title}</h2>
+        <p>{t.synoptic.note}</p>
+      </div>
+      <div class="screen">
+        <svg id="diagram" role="group" aria-labelledby="h-syn"></svg>
+        <noscript>{t.synoptic.noscript}</noscript>
+      </div>
+      <div class="controls">
+        <dl class="readouts">
+          <div><dt>{t.synoptic.ok}</dt><dd id="r-ok">-</dd></div>
+          <div><dt>{t.synoptic.resolved}</dt><dd id="r-fixed">0</dd></div>
+          <div><dt>{t.synoptic.mttr}</dt><dd id="r-mttr">-</dd></div>
+        </dl>
+        <ol id="log" aria-live="polite"></ol>
+        <div class="actions">
+          <button class="switch big" id="auto" role="switch" aria-checked="true"><i></i><span>{t.synoptic.auto}</span></button>
+          <div class="guard" id="guard">
+            <button id="chaos" data-closed={t.synoptic.chaosClosed} data-open={t.synoptic.chaosOpen} aria-label={t.synoptic.chaosClosed}><span class="mushroom"></span><span class="cover"></span></button>
+            <span id="chaos-label">{t.synoptic.chaosHint}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="proof">
+      <div class="dial-box">
+        <svg id="dial" viewBox="0 0 240 240" role="img" aria-label={`23 % ${t.proof.dial}`}>
+          <circle cx="120" cy="120" r="112" class="dial-face" />
+          {ticks.map(({ a, major, value }) => {
+            const [x1, y1] = polar(a, 98), [x2, y2] = polar(a, major ? 82 : 90), [tx, ty] = polar(a, 67);
+            return <><line x1={x1} y1={y1} x2={x2} y2={y2} class:list={['tick', { major }]} />{major && <text x={tx} y={ty + 5}>{value}</text>}</>;
+          })}
+          <g id="needle"><path d="M117 120 L119.2 32 L120.8 32 L123 120 Z" /><circle cx="120" cy="120" r="9" /></g>
+        </svg>
+        <div><p class="figure">23 %</p><h3>{t.proof.dial}</h3><p>{t.proof.dialText}</p></div>
+      </div>
+      <div>
+        <div class="crew" aria-hidden="true">{Array.from({ length: 9 }, () => <i class="lamp"></i>)}</div>
+        <p class="figure">9</p><h3>{t.proof.team}</h3><p>{t.proof.teamText}</p>
+      </div>
+      <div>
+        <h3>{t.proof.site}</h3>
+        <dl class="meters">
+          <div><dt>{t.proof.load}</dt><dd id="m-load">-</dd></div>
+          <div><dt>{t.proof.weight}</dt><dd id="m-weight">-</dd></div>
+          <div><dt>{t.proof.files}</dt><dd id="m-files">-</dd></div>
+        </dl>
+        <p>{t.proof.siteText}</p>
+      </div>
+    </section>
+
+    <section class="career" id="parcours">
+      <div class="section-head"><h2>{t.career.title}</h2><p>{t.career.intro}</p></div>
+      <div class="paper">
+        <div class="levels" aria-hidden="true">{t.career.levels.map((l) => <span>{l}</span>)}</div>
+        <svg id="trace" aria-hidden="true"><path /><circle r="7" /></svg>
+        <ol class="jobs">
+          {t.career.jobs.map((j) => (
+            <li data-level={j.level}>
+              <p class="date">{j.date}</p>
+              <div><h3>{j.role}</h3><p class="place">{j.place}</p><ul>{j.points.map((p) => <li>{p}</li>)}</ul></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <h3 class="edu-title">{t.career.eduTitle}</h3>
+      <ul class="edu">{t.career.edu.map(([d, n, p]) => <li><span>{d}</span><strong>{n}</strong><span>{p}</span></li>)}</ul>
+    </section>
+
+    <section class="panel" id="competences">
+      <div class="section-head"><h2>{t.skills.title}</h2><p>{t.skills.intro}</p></div>
+      <div class="filters">
+        <button data-job="" aria-pressed="true">{t.skills.all}</button>
+        <button data-job="ocd" aria-pressed="false">Orange Cyberdefense</button>
+        <button data-job="ob" aria-pressed="false">Orange Business</button>
+        <button id="lamp-test">{t.skills.test}</button>
+      </div>
+      <div class="annunciator">
+        {SKILLS.map(({ group, items }) => (
+          <div class="group"><h3>{group[lang]}</h3>
+            <ul>{items.map(([n, jobs = '']) => <li class="tile on" data-jobs={jobs}>{name(n)}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="pair">
+      <div id="pipeline" class="pipeline">
+        <h2>{t.pipeline.title}</h2>
+        <p>{t.pipeline.intro}</p>
+        <ol class="stages">{t.pipeline.stages.map((s) => <li><i class="lamp"></i><span>{s}</span></li>)}</ol>
+        <button class="key" id="deploy" data-run={t.pipeline.run} data-running={t.pipeline.running}>{t.pipeline.run}</button>
+        <p class="small"><span id="deploy-state" role="status" data-done={t.pipeline.done}>{t.pipeline.idle}</span>. {t.pipeline.note}</p>
+      </div>
+      <div class="ctf">
+        <h2>{t.ctf.title}</h2>
+        <p>{t.ctf.intro}</p>
+        <output id="cipher" for="shift"></output>
+        <label for="shift">{t.ctf.dial} : <span id="shift-value">0</span></label>
+        <input type="range" id="shift" min="0" max="25" value="0">
+        <p class="small"><i class="lamp" id="ctf-lamp"></i><span id="ctf-state" role="status" data-open={t.ctf.open} data-locked={t.ctf.locked}>{t.ctf.locked}</span></p>
+      </div>
+    </section>
+
+    <section class="game" id="astreinte">
+      <a href={game.href} tabindex="-1" aria-hidden="true"><img src="/astreinte.jpg" alt="" width="1280" height="720" loading="lazy"></a>
+      <div><h2>{game.title}</h2><p>{game.teaser}</p><a class="key" href={game.href}>{game.launch}</a></div>
+    </section>
+
+    <section class="contact" id="contact">
+      <h2>{t.contact.title}</h2>
+      <div><p>{t.contact.text}</p><a class="key" href={LINKEDIN} target="_blank" rel="noopener noreferrer">{t.contact.button}</a></div>
+    </section>
+  </main>
+  <footer>{t.footer}</footer>
+  <script is:inline type="application/json" id="strings" set:html={JSON.stringify(t.js)}></script>
+  <script>import '../scripts/main.js';</script>
+</body>
+</html>

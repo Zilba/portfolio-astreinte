@@ -1,0 +1,25 @@
+# Géré par Ansible
+[Unit]
+Description=Portfolio (Caddy dans Podman)
+Wants=network-online.target
+After=network-online.target nftables.service
+
+[Service]
+ExecStartPre=-/usr/bin/podman rm -f portfolio
+# NET_BIND_SERVICE : exigée par le binaire de l'image, seule capacité conservée
+ExecStart=/usr/bin/podman run --name portfolio --rm --pull=never \
+  --user {{ uid }}:{{ uid }} --cap-drop=all --cap-add=NET_BIND_SERVICE \
+  --security-opt=no-new-privileges --read-only --tmpfs /tmp \
+  --memory=256m --pids-limit=100 \
+  --env XDG_DATA_HOME=/data --env XDG_CONFIG_HOME=/tmp \
+  --publish 80:8080 \
+  --volume /srv/portfolio/site:/site:ro \
+  --volume /srv/portfolio/data:/data \
+  --volume /etc/portfolio/Caddyfile:/etc/caddy/Caddyfile:ro \
+  {{ image }}
+ExecStop=/usr/bin/podman stop -t 10 portfolio
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

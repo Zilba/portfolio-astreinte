@@ -1,0 +1,22 @@
+#!/usr/sbin/nft -f
+# Géré par Ansible. Pas de « flush ruleset » : cela effacerait les règles réseau de Podman.
+table inet host
+delete table inet host
+
+table inet host {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iif lo accept
+		meta l4proto { icmp, ipv6-icmp } accept
+		# Adresses automatiques (DHCP)
+		udp dport { 68, 546 } accept
+		# SSH : réseaux privés seulement
+		ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } tcp dport 22 accept
+		# Web
+		tcp dport 80 accept
+		# Résolution DNS interne des conteneurs
+		iifname "podman*" udp dport 53 accept
+	}
+}

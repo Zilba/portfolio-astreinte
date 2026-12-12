@@ -1,0 +1,49 @@
+---
+import '@fontsource/b612/latin-400.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '../styles/astreinte.css';
+import { GAME } from '../game-content.js';
+const { lang } = Astro.props;
+const t = GAME[lang];
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{t.title} | Basile Esnault</title>
+  <meta name="description" content={t.intro}>
+  <meta name="theme-color" content="#0c1512">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <canvas id="view" aria-label={t.title}></canvas>
+  <div id="cross" aria-hidden="true"></div>
+  <div class="hud top"><div><span>{t.hud.goal}</span><b id="goal"></b></div><div class="center"><b id="time"></b></div><canvas id="map" width="144" height="132" aria-hidden="true"></canvas></div>
+  <div id="boss" hidden><span>{t.hud.boss}</span><i><i id="boss-bar"></i></i></div>
+  <p id="message" role="status"></p>
+  <div id="hold" hidden><span>{t.hud.hold}</span><i><i id="hold-bar"></i></i></div>
+  <div class="hud bottom">
+    <div><span>{t.hud.hp}</span><b id="hp" class="big"></b><i class="dash"><i id="dash"></i></i></div>
+    <div class="center"><b id="combo" class="big"></b><span>{t.hud.score} <b id="score"></b></span></div>
+    <div class="right"><span id="gun"></span><b id="ammo" class="big"></b></div>
+  </div>
+  <div class="pads"><button id="t-pause">{t.touch.pause}</button><button id="t-gun">{t.touch.gun}</button><button id="t-dash">{t.touch.dash}</button></div>
+
+  <main id="panel">
+    <h1 id="title">{t.title}</h1>
+    <p id="text">{t.intro}</p>
+    <dl id="report" hidden></dl>
+    <div id="help">
+      <dl class="keys mouse">{t.keys.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <p class="fingers">{t.fingers}</p>
+      <label class="mouse">{t.sens} <input type="range" id="sens" min="0.3" max="2.5" step="0.1" value="1"></label>
+    </div>
+    <button id="play">{t.play}</button>
+    <p class="links"><button id="sound" aria-pressed="true">{t.sound}</button><a href={t.home}>{t.back}</a></p>
+  </main>
+  <script is:inline type="application/json" id="strings" set:html={JSON.stringify(t.js)}></script>
+  <script>import '../scripts/astreinte.js';</script>
+</body>
+</html>

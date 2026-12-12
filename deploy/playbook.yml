@@ -1,0 +1,106 @@
+---
+# Déploie le portfolio sur une Debian 12 vierge.
+# Usage : ansible-playbook -i localhost, -c local deploy/playbook.yml
+# Le HTTPS est assuré par Nginx Proxy Manager, en façade.
+- name: Portfolio
+  hosts: all
+  become: true
+  vars:
+    domain: hacker-vaillant.com
+    image: docker.io/library/caddy:2-alpine
+    uid: 10001 # compte sans privilège dans le conteneur
+    source: "{{ playbook_dir }}/../dist/"
+
+  tasks:
+    - name: Installer les paquets
+      ansible.builtin.apt:
+        name: [podman, nftables, rsync]
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Associer le nom de la machine à son adresse locale
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        regexp: '^127\.0\.1\.1\s'
+        line: "127.0.1.1 {{ ansible_facts['hostname'] }}"
+
+    - name: Interdire la connexion SSH de root
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/10-portfolio.conf
+        content: "PermitRootLogin no\n"
+        mode: "0644"
+      notify: Recharger SSH
+
+    - name: Configurer le pare-feu
+      ansible.builtin.template:
+        src: nftables.conf.j2
+        dest: /etc/nftables.conf
+        mode: "0644"
+        validate: nft -c -f %s
+      notify: Recharger le pare-feu
+
+    - name: Activer le pare-feu au démarrage
+      ansible.builtin.systemd_service:
+        name: nftables
+        enabled: true
+
+    - name: Créer les dossiers du site
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.owner }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: /srv/portfolio/site, owner: 0, mode: "0755" }
+        - { path: /srv/portfolio/data, owner: "{{ uid }}", mode: "0700" }
+        - { path: /etc/portfolio, owner: 0, mode: "0755" }
+
+    - name: Publier les fichiers du site
+      ansible.builtin.command:
+        argv: [rsync, -rt, --delete, "--chmod=D755,F644", --itemize-changes, "{{ source }}", /srv/portfolio/site/]
+      register: sync
+      changed_when: sync.stdout | length > 0
+
+    - name: Configurer Caddy
+      ansible.builtin.template:
+        src: Caddyfile.j2
+        dest: /etc/portfolio/Caddyfile
+        mode: "0644"
+      notify: Redémarrer le site
+
+    - name: Télécharger l'image Caddy
+      ansible.builtin.command:
+        argv: [podman, pull, --quiet, "{{ image }}"]
+      changed_when: false
+
+    - name: Installer le service
+      ansible.builtin.template:
+        src: portfolio.service.j2
+        dest: /etc/systemd/system/portfolio.service
+        mode: "0644"
+      notify: Redémarrer le site
+
+    - name: Démarrer le service
+      ansible.builtin.systemd_service:
+        name: portfolio
+        enabled: true
+        state: started
+        daemon_reload: true
+
+  handlers:
+    - name: Recharger SSH
+      ansible.builtin.systemd_service:
+        name: ssh
+        state: reloaded
+
+    - name: Recharger le pare-feu
+      ansible.builtin.command:
+        argv: [nft, -f, /etc/nftables.conf]
+      changed_when: true
+
+    - name: Redémarrer le site
+      ansible.builtin.systemd_service:
+        name: portfolio
+        state: restarted
+        daemon_reload: true

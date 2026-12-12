@@ -1,0 +1,53 @@
+// Textes du jeu « Astreinte », en français et en anglais.
+export const GAME = {
+  fr: {
+    nav: 'Jeu', href: '/astreinte/', home: '/#astreinte', back: 'Retour au portfolio',
+    title: 'Astreinte',
+    teaser: 'Trois heures du matin, les bugs ont envahi la salle serveurs. Un jeu de tir à la première personne, avec un moteur 3D écrit sans bibliothèque.',
+    launch: 'Prendre l’astreinte', alt: 'Vue du jeu : une salle serveurs envahie de bugs',
+    intro: 'Trois heures du matin. Les bugs ont envahi la salle serveurs. Relancez les trois baies, puis débranchez le Monolithe.',
+    play: 'Jouer', sound: 'Son', sens: 'Sensibilité de la souris',
+    keys: [['ZQSD', 'Se déplacer'], ['Souris', 'Viser'], ['Clic gauche', 'Tirer'], ['Maj ou Espace', 'Esquive'], ['1, 2, 3 ou molette', 'Changer d’arme'], ['Échap', 'Pause']],
+    fingers: 'Pouce gauche pour marcher, pouce droit pour viser. Le tir est automatique.',
+    touch: { pause: 'Pause', gun: 'Arme', dash: 'Esquive' },
+    hud: { goal: 'Objectif', hp: 'Énergie', score: 'Score', boss: 'Le Monolithe', hold: 'Redémarrage de la baie' },
+    js: {
+      locale: 'fr-FR', guns: ['Agrafeuse à correctifs', 'Souffleur', 'Lance-rollback'],
+      goal: { racks: 'Baies relancées', core: 'Rejoindre la salle du Monolithe', boss: 'Débrancher le Monolithe' },
+      msg: {
+        start: 'Suivez les points orange sur la carte', hold: 'Restez près de la baie !', left: 'Baie relancée. Encore {n} !', core: 'La salle du Monolithe est ouverte, au nord du hall',
+        boss: 'Le Monolithe ne veut pas migrer', win: 'Monolithe débranché !', over: 'Surcadence !', empty: 'Plus de munitions', coffee: 'Café : +30 énergie', ammo: 'Munitions',
+        blower: 'Souffleur ! Idéal de près', rollback: 'Lance-rollback ! Attention, ça souffle',
+      },
+      pause: { title: 'Pause', text: 'Les bugs patientent.', button: 'Reprendre' },
+      over: { title: 'Burn-out', text: 'Vous gardez votre progression. Un café et ça repart.', button: 'Reprendre l’astreinte' },
+      win: { title: 'Incident clos', text: 'La production est rétablie. Voici le post-mortem.', button: 'Rejouer' },
+      report: { rank: 'Rang', time: 'Temps de résolution', kills: 'Bugs corrigés', accuracy: 'Précision', deaths: 'Burn-outs', score: 'Score', best: 'Meilleur score' },
+    },
+  },
+  en: {
+    nav: 'Game', href: '/en/on-call/', home: '/en/#astreinte', back: 'Back to the portfolio',
+    title: 'On Call',
+    teaser: 'Three in the morning, and bugs have overrun the server room. A first-person shooter with a 3D engine written without any library.',
+    launch: 'Take the call', alt: 'Game view: a server room overrun by bugs',
+    intro: 'Three in the morning. Bugs have overrun the server room. Restart the three racks, then unplug the Monolith.',
+    play: 'Play', sound: 'Sound', sens: 'Mouse sensitivity',
+    keys: [['WASD', 'Move'], ['Mouse', 'Aim'], ['Left click', 'Shoot'], ['Shift or Space', 'Dash'], ['1, 2, 3 or wheel', 'Switch weapon'], ['Esc', 'Pause']],
+    fingers: 'Left thumb to walk, right thumb to aim. Shooting is automatic.',
+    touch: { pause: 'Pause', gun: 'Weapon', dash: 'Dash' },
+    hud: { goal: 'Objective', hp: 'Energy', score: 'Score', boss: 'The Monolith', hold: 'Rack restarting' },
+    js: {
+      locale: 'en-GB', guns: ['Patch stapler', 'Air blaster', 'Rollback launcher'],
+      goal: { racks: 'Racks restarted', core: 'Reach the Monolith’s room', boss: 'Unplug the Monolith' },
+      msg: {
+        start: 'Follow the orange dots on the map', hold: 'Stay close to the rack!', left: 'Rack restarted. {n} to go!', core: 'The Monolith’s room is open, north of the hall',
+        boss: 'The Monolith refuses to migrate', win: 'Monolith unplugged!', over: 'Overclocked!', empty: 'Out of ammo', coffee: 'Coffee: +30 energy', ammo: 'Ammo',
+        blower: 'Air blaster! Best up close', rollback: 'Rollback launcher! Big blast',
+      },
+      pause: { title: 'Paused', text: 'The bugs are waiting.', button: 'Resume' },
+      over: { title: 'Burnout', text: 'Your progress is kept. Grab a coffee and go again.', button: 'Back on call' },
+      win: { title: 'Incident closed', text: 'Production is back. Here is the post-mortem.', button: 'Play again' },
+      report: { rank: 'Rank', time: 'Time to resolve', kills: 'Bugs fixed', accuracy: 'Accuracy', deaths: 'Burnouts', score: 'Score', best: 'Best score' },
+    },
+  },
+};
